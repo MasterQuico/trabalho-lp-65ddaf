@@ -18,6 +18,7 @@ void limpar_resto_linha(void) {
 }
 
 /* Le um inteiro estrito da linha inteira; encerra limpo se receber EOF */
+/* Issue #1: Validacao estrita de entrada com fgets e strtol */
 int ler_inteiro(const char *prompt, int min, int max) {
     char buf[BUF_SIZE];
 
