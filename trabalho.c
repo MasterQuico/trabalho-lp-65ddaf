@@ -214,6 +214,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 7: {
+                /* Issue #8: Calculo de v1 + 2*v2 */
                 printf("--- Leitura do 2o vetor ---\n");
                 ler_vetor(v2);
                 int res[N];
