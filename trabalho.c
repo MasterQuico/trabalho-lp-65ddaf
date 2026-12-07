@@ -197,6 +197,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 6: {
+                /* Issue #7: Ordenacao exceto extremos */
                 int aux[N];
                 for (int i = 0; i < N; i++) aux[i] = v[i];
                 for (int i = 0; i < N - 3; i++) {
