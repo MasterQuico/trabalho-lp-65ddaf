@@ -183,6 +183,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 5: {
+                /* Issue #6: Filtro > 2 e divisiveis por 5 */
                 int achou = 0;
                 printf("Maiores que 2 e divisiveis por 5: ");
                 for (int i = 0; i < N; i++) {
