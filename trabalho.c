@@ -226,6 +226,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 8: {
+                /* Issue #9: Identificacao de numeros primos */
                 int achou = 0;
                 printf("Numeros primos no vetor inicial: ");
                 for (int i = 0; i < N; i++) {
