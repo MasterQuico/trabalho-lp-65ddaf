@@ -165,6 +165,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 3: {
+                /* Issue #5: Soma das metades e tangente */
                 int res[N / 2];
                 for (int i = 0; i < N / 2; i++) {
                     res[i] = v[i] + v[i + N / 2];
