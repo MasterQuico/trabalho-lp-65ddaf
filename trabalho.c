@@ -85,7 +85,7 @@ void print_matriz(const int m[N][N]) {
         print_vetor(m[i], N);
     }
 }
-
+/* Issue #2: Menu interativo e ajuda (--help) */
 void mostrar_ajuda(void) {
     printf("\n==================== PAGINA DE AJUDA ====================\n");
     printf("Este programa le %d inteiros entre %d e %d e disponibiliza:\n", N, MIN, MAX);
