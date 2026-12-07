@@ -103,7 +103,7 @@ void mostrar_ajuda(void) {
     printf("  0  - Sair do programa\n");
     printf("=========================================================\n");
 }
-
+/* Issue #10: Matriz produto 10x10 e transposta */
 void gerar_produto(const int v[N], int mat[N][N], int *mat_ok) {
     int aleat[N];
     for (int i = 0; i < N; i++) {
