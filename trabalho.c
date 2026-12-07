@@ -141,7 +141,7 @@ int main(int argc, char *argv[]) {
 
         switch (op) {
             case 1: {
-                /* Issue #3: Identificacao do maximo do vetors */
+                /* Issue #3: Identificacao do maximo dos vetores */
                 int max = v[0];
                 for (int i = 1; i < N; i++) {
                     if (v[i] > max) max = v[i];
