@@ -79,7 +79,7 @@ void print_vetor(const int v[], int tam) {
     }
     printf("]\n");
 }
-
+/* Issue #4: Matriz 10x10 com permutacoes */
 void print_matriz(const int m[N][N]) {
     for (int i = 0; i < N; i++) {
         print_vetor(m[i], N);
