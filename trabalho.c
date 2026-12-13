@@ -1,123 +1,212 @@
-#include <ctype.h>
-#include <errno.h>
-#include <limits.h>
-#include <math.h>
+/**
+ * @file main.c
+ * @brief Programa de manipulacao de vetores e matrizes (Projeto 65DDAF).
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <time.h>
 
-#define N 10
-#define MIN -7
-#define MAX 28
-#define BUF_SIZE 64
+#define TAM 10
+#define MIN_VAL -7
+#define MAX_VAL 28
 
-void limpar_resto_linha(void) {
+void limpar_buffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-/* Le um inteiro estrito da linha inteira; encerra limpo se receber EOF */
-/* Issue #1: Validacao estrita de entrada com fgets e strtol */
-int ler_inteiro(const char *prompt, int min, int max) {
-    char buf[BUF_SIZE];
-
-    while (1) {
-        printf("%s", prompt);
-        if (fgets(buf, sizeof(buf), stdin) == NULL) {
-            printf("\nFim de entrada detetado (EOF). A encerrar o programa.\n");
-            exit(0);
-        }
-
-        /* Se a linha excedeu o buffer, descarta o resto e rejeita */
-        if (strchr(buf, '\n') == NULL) {
-            limpar_resto_linha();
-            printf("Erro: entrada demasiado longa.\n");
-            continue;
-        }
-
-        char *inicio = buf;
-        while (isspace((unsigned char)*inicio)) {
-            inicio++;
-        }
-
-        if (*inicio == '\0') {
-            printf("Erro: entrada vazia. Introduza um numero inteiro.\n");
-            continue;
-        }
-
-        errno = 0;
-        char *fim = NULL;
-        long val = strtol(inicio, &fim, 10);
-
-        while (isspace((unsigned char)*fim)) {
-            fim++;
-        }
-
-        if (*fim != '\0') {
-            printf("Erro: caracteres invalidos detetados. Introduza apenas um inteiro.\n");
-        } else if (errno == ERANGE || val < min || val > max) {
-            printf("Erro: o valor tem de estar entre %d e %d.\n", min, max);
-        } else {
-            return (int)val;
-        }
-    }
-}
-
-void ler_vetor(int v[N]) {
-    char prompt[64];
-    for (int i = 0; i < N; i++) {
-        snprintf(prompt, sizeof(prompt), "Elemento [%d/%d] (%d a %d): ", i + 1, N, MIN, MAX);
-        v[i] = ler_inteiro(prompt, MIN, MAX);
-    }
-}
-
-void print_vetor(const int v[], int tam) {
-    printf("[ ");
-    for (int i = 0; i < tam; i++) {
-        printf("%d ", v[i]);
-    }
-    printf("]\n");
-}
-/* Issue #4: Matriz 10x10 com permutacoes */
-void print_matriz(const int m[N][N]) {
-    for (int i = 0; i < N; i++) {
-        print_vetor(m[i], N);
-    }
-}
-/* Issue #2: Menu interativo e ajuda (--help) */
 void mostrar_ajuda(void) {
     printf("\n==================== PAGINA DE AJUDA ====================\n");
-    printf("Este programa le %d inteiros entre %d e %d e disponibiliza:\n", N, MIN, MAX);
+    printf("Este programa le %d inteiros entre %d e %d e permite:\n", TAM, MIN_VAL, MAX_VAL);
     printf("  1  - Identificar o maximo do vetor\n");
     printf("  2  - Matriz 10x10 (1a linha original + permutacoes)\n");
-    printf("  3  - Somar a 1a metade com a 2a metade do vetor\n");
+    printf("  3  - Somar a 1a metade do vetor com a 2a metade\n");
     printf("  4  - Calcular a tangente (radianos) da 1a metade\n");
-    printf("  5  - Listar valores maiores que 2 e divisiveis por 5\n");
-    printf("  6  - Ordenar o vetor (exceto 1o e ultimo elementos)\n");
-    printf("  7  - Ler 2o vetor e calcular: v1 + 2 * v2\n");
-    printf("  8  - Identificar numeros primos no vetor inicial\n");
-    printf("  9  - Gerar vetor 1x10 aleatorio e matriz produto 10x10\n");
-    printf("  10 - Calcular e mostrar a matriz transposta da anterior\n");
-    printf("  11 - Mostrar esta pagina de ajuda\n");
+    printf("  5  - Devolver valores maiores que 2 e divisiveis por 5\n");
+    printf("  6  - Ordenar o vetor por ordem crescente (exceto 1o e ultimo)\n");
+    printf("  7  - Mostrar esta pagina de ajuda\n");
+    printf("  8  - [Extra] Ler novo vetor e somar 1o vetor + 2 * 2o vetor\n");
+    printf("  9  - [Extra] Identificar numeros primos no vetor inicial\n");
+    printf("  10 - [Extra] Vetor aleatorio 1x10 e matriz produto 10x10\n");
+    printf("  11 - [Extra] Calcular e mostrar a matriz transposta\n");
     printf("  0  - Sair do programa\n");
     printf("=========================================================\n");
 }
-/* Issue #10: Matriz produto 10x10 e transposta */
-void gerar_produto(const int v[N], int mat[N][N], int *mat_ok) {
-    int aleat[N];
-    for (int i = 0; i < N; i++) {
-        aleat[i] = rand() % (MAX - MIN + 1) + MIN;
-    }
-    printf("Vetor 1x10 aleatorio gerado: ");
-    print_vetor(aleat, N);
 
-    for (int i = 0; i < N; i++) {
-        for (int j = 0; j < N; j++) {
-            mat[i][j] = v[i] * aleat[j];
+void ler_vetor(int vetor[TAM]) {
+    int valor;
+    for (int i = 0; i < TAM; i++) {
+        while (1) {
+            printf("Elemento [%d/%d] (entre %d e %d): ", i + 1, TAM, MIN_VAL, MAX_VAL);
+            if (scanf("%d", &valor) != 1) {
+                printf("Entrada invalida! Introduza apenas numeros inteiros.\n");
+                limpar_buffer();
+            } else if (valor < MIN_VAL || valor > MAX_VAL) {
+                printf("Valor fora do intervalo [%d, %d]. Tente novamente.\n", MIN_VAL, MAX_VAL);
+                limpar_buffer();
+            } else {
+                vetor[i] = valor;
+                limpar_buffer();
+                break;
+            }
         }
     }
-    *mat_ok = 1;
+}
+
+void imprimir_vetor(const int vetor[], int tamanho) {
+    printf("[ ");
+    for (int i = 0; i < tamanho; i++) {
+        printf("%d ", vetor[i]);
+    }
+    printf("]\n");
+}
+
+void imprimir_matriz(const int matriz[TAM][TAM]) {
+    for (int i = 0; i < TAM; i++) {
+        imprimir_vetor(matriz[i], TAM);
+    }
+}
+
+int calcular_maximo(const int vetor[TAM]) {
+    int max = vetor[0];
+    for (int i = 1; i < TAM; i++) {
+        if (vetor[i] > max) {
+            max = vetor[i];
+        }
+    }
+    return max;
+}
+
+void gerar_matriz_permutacoes(const int vetor[TAM], int matriz[TAM][TAM]) {
+    for (int j = 0; j < TAM; j++) {
+        matriz[0][j] = vetor[j];
+    }
+
+    for (int i = 1; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            matriz[i][j] = vetor[j];
+        }
+        for (int j = 0; j < TAM; j++) {
+            int k = rand() % TAM;
+            int aux = matriz[i][j];
+            matriz[i][j] = matriz[i][k];
+            matriz[i][k] = aux;
+        }
+    }
+}
+
+void somar_metades(const int vetor[TAM], int resultado[TAM / 2]) {
+    int metade = TAM / 2;
+    for (int i = 0; i < metade; i++) {
+        resultado[i] = vetor[i] + vetor[i + metade];
+    }
+}
+
+void calcular_tangente_metade(const int vetor[TAM]) {
+    int metade = TAM / 2;
+    printf("Tangente da 1a metade (radianos): [ ");
+    for (int i = 0; i < metade; i++) {
+        printf("%.3f ", tan((double)vetor[i]));
+    }
+    printf("]\n");
+}
+
+void mostrar_maiores2_div5(const int vetor[TAM]) {
+    int encontrou = 0;
+    printf("Valores maiores que 2 e divisiveis por 5: ");
+    for (int i = 0; i < TAM; i++) {
+        if (vetor[i] > 2 && vetor[i] % 5 == 0) {
+            printf("%d ", vetor[i]);
+            encontrou = 1;
+        }
+    }
+    if (!encontrou) {
+        printf("Nenhum valor encontrado.");
+    }
+    printf("\n");
+}
+
+void ordenar_exceto_extremos(const int vetor[TAM], int resultado[TAM]) {
+    for (int i = 0; i < TAM; i++) {
+        resultado[i] = vetor[i];
+    }
+
+    for (int i = 1; i < TAM - 2; i++) {
+        for (int j = i + 1; j < TAM - 1; j++) {
+            if (resultado[i] > resultado[j]) {
+                int aux = resultado[i];
+                resultado[i] = resultado[j];
+                resultado[j] = aux;
+            }
+        }
+    }
+}
+
+void somar_com_dobro(const int v1[TAM], const int v2[TAM], int resultado[TAM]) {
+    for (int i = 0; i < TAM; i++) {
+        resultado[i] = v1[i] + 2 * v2[i];
+    }
+}
+
+int eh_primo(int n) {
+    if (n <= 1) {
+        return 0;
+    }
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void mostrar_primos(const int vetor[TAM]) {
+    int encontrou = 0;
+    printf("Numeros primos no vetor inicial: ");
+    for (int i = 0; i < TAM; i++) {
+        if (eh_primo(vetor[i])) {
+            printf("%d ", vetor[i]);
+            encontrou = 1;
+        }
+    }
+    if (!encontrou) {
+        printf("Nenhum primo encontrado.");
+    }
+    printf("\n");
+}
+
+void gerar_produto_vetores(const int vetor[TAM], int matriz[TAM][TAM]) {
+    int aleatorio[TAM];
+
+    for (int i = 0; i < TAM; i++) {
+        aleatorio[i] = (rand() % (MAX_VAL - MIN_VAL + 1)) + MIN_VAL;
+    }
+
+    printf("Vetor 1x10 aleatorio gerado:\n");
+    imprimir_vetor(aleatorio, TAM);
+
+    for (int i = 0; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            matriz[i][j] = vetor[i] * aleatorio[j];
+        }
+    }
+
+    printf("Matriz produto 10x10:\n");
+    imprimir_matriz(matriz);
+}
+
+void calcular_transposta(const int matriz[TAM][TAM], int transposta[TAM][TAM]) {
+    for (int i = 0; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            transposta[j][i] = matriz[i][j];
+        }
+    }
+
+    printf("Matriz transposta 10x10:\n");
+    imprimir_matriz(transposta);
 }
 
 int main(int argc, char *argv[]) {
@@ -130,147 +219,107 @@ int main(int argc, char *argv[]) {
 
     srand((unsigned int)time(NULL));
 
-    int v[N], v2[N], mat[N][N], m_aux[N][N];
-    int op, mat_ok = 0;
+    int vetor[TAM], vetor2[TAM], resultado[TAM], metade[TAM / 2];
+    int matriz_perm[TAM][TAM], matriz_prod[TAM][TAM], transposta[TAM][TAM];
+    int opcao, produto_gerado = 0;
 
-    ler_vetor(v);
+    printf("=== Leitura do vetor inicial (%d valores) ===\n", TAM);
+    ler_vetor(vetor);
 
     do {
-        printf("\n1.Máximo 2.Permutação 3.Metades 4.Tangente 5.Valores > 2 e divisiveis por 5 6.OrdMeio 7.Ler 2o vetor e calcular 8.Primos 9.Vetor 1x10 e matriz produto 10.Transposta 11.Ajuda 0.Sair\n");
-        op = ler_inteiro("Opcao: ", 0, 11);
+        printf("\n--- MENU ---\n");
+        printf("1.  Identificar o maximo do vetor\n");
+        printf("2.  Matriz 10x10 com permutacoes\n");
+        printf("3.  Soma da 1a metade com a 2a metade\n");
+        printf("4.  Tangente da 1a metade\n");
+        printf("5.  Valores maiores que 2 e divisiveis por 5\n");
+        printf("6.  Ordenar vetor (exceto 1o e ultimo)\n");
+        printf("7.  Ajuda\n");
+        printf("8.  Somar vetor inicial com o dobro de um novo vetor\n");
+        printf("9.  Identificar numeros primos no vetor inicial\n");
+        printf("10. Gerar vetor 1x10 aleatorio e matriz produto 10x10\n");
+        printf("11. Calcular e mostrar matriz transposta\n");
+        printf("0.  Sair\n");
+        printf("Opcao: ");
 
-        switch (op) {
-            case 1: {
-                /* Issue #3: Identificacao do maximo dos vetores */
-                int max = v[0];
-                for (int i = 1; i < N; i++) {
-                    if (v[i] > max) max = v[i];
-                }
-                printf("Maximo: %d\n", max);
+        if (scanf("%d", &opcao) != 1) {
+            printf("Opcao invalida!\n");
+            limpar_buffer();
+            opcao = -1;
+            continue;
+        }
+        limpar_buffer();
+
+        switch (opcao) {
+            case 1:
+                printf("Maximo do vetor: %d\n", calcular_maximo(vetor));
                 break;
-            }
-            case 2: {
-                for (int j = 0; j < N; j++) m_aux[0][j] = v[j];
-                for (int i = 1; i < N; i++) {
-                    for (int j = 0; j < N; j++) m_aux[i][j] = v[j];
-                    for (int j = N - 1; j > 0; j--) {
-                        int k = rand() % (j + 1);
-                        int tmp = m_aux[i][j];
-                        m_aux[i][j] = m_aux[i][k];
-                        m_aux[i][k] = tmp;
-                    }
-                }
-                printf("Matriz 10x10 com permutacoes:\n");
-                print_matriz(m_aux);
+
+            case 2:
+                gerar_matriz_permutacoes(vetor, matriz_perm);
+                printf("Matriz 10x10 (1a linha original + permutacoes):\n");
+                imprimir_matriz(matriz_perm);
                 break;
-            }
-            case 3: {
-                /* Issue #5: Soma das metades e tangente */
-                int res[N / 2];
-                for (int i = 0; i < N / 2; i++) {
-                    res[i] = v[i] + v[i + N / 2];
-                }
+
+            case 3:
+                somar_metades(vetor, metade);
                 printf("Soma das metades: ");
-                print_vetor(res, N / 2);
+                imprimir_vetor(metade, TAM / 2);
                 break;
-            }
-            case 4: {
-                printf("Tangentes da 1a metade (rad): [ ");
-                for (int i = 0; i < N / 2; i++) {
-                    printf("%.3f ", tan((double)v[i]));
-                }
-                printf("]\n");
+
+            case 4:
+                calcular_tangente_metade(vetor);
                 break;
-            }
-            case 5: {
-                /* Issue #6: Filtro > 2 e divisiveis por 5 */
-                int achou = 0;
-                printf("Maiores que 2 e divisiveis por 5: ");
-                for (int i = 0; i < N; i++) {
-                    if (v[i] > 2 && v[i] % 5 == 0) {
-                        printf("%d ", v[i]);
-                        achou = 1;
-                    }
-                }
-                if (!achou) printf("Nenhum encontrado.");
-                printf("\n");
+
+            case 5:
+                mostrar_maiores2_div5(vetor);
                 break;
-            }
-            case 6: {
-                /* Issue #7: Ordenacao exceto extremos */
-                int aux[N];
-                for (int i = 0; i < N; i++) aux[i] = v[i];
-                for (int i = 0; i < N - 3; i++) {
-                    for (int j = 1; j < N - 2 - i; j++) {
-                        if (aux[j] > aux[j + 1]) {
-                            int tmp = aux[j];
-                            aux[j] = aux[j + 1];
-                            aux[j + 1] = tmp;
-                        }
-                    }
-                }
-                printf("Ordenado (exceto 1o e ultimo): ");
-                print_vetor(aux, N);
+
+            case 6:
+                ordenar_exceto_extremos(vetor, resultado);
+                printf("Vetor ordenado (exceto extremos): ");
+                imprimir_vetor(resultado, TAM);
                 break;
-            }
-            case 7: {
-                /* Issue #8: Calculo de v1 + 2*v2 */
-                printf("--- Leitura do 2o vetor ---\n");
-                ler_vetor(v2);
-                int res[N];
-                for (int i = 0; i < N; i++) {
-                    res[i] = v[i] + 2 * v2[i];
-                }
-                printf("Resultado (v1 + 2*v2): ");
-                print_vetor(res, N);
-                break;
-            }
-            case 8: {
-                /* Issue #9: Identificacao de numeros primos */
-                int achou = 0;
-                printf("Numeros primos no vetor inicial: ");
-                for (int i = 0; i < N; i++) {
-                    int p = v[i] > 1;
-                    for (int d = 2; d * d <= v[i] && p; d++) {
-                        if (v[i] % d == 0) p = 0;
-                    }
-                    if (p) {
-                        printf("%d ", v[i]);
-                        achou = 1;
-                    }
-                }
-                if (!achou) printf("Nenhum encontrado.");
-                printf("\n");
-                break;
-            }
-            case 9: {
-                gerar_produto(v, mat, &mat_ok);
-                printf("Matriz produto 10x10:\n");
-                print_matriz(mat);
-                break;
-            }
-            case 10: {
-                if (!mat_ok) {
-                    printf("Matriz produto ainda nao gerada. A gerar agora...\n");
-                    gerar_produto(v, mat, &mat_ok);
-                }
-                for (int i = 0; i < N; i++) {
-                    for (int j = 0; j < N; j++) {
-                        m_aux[j][i] = mat[i][j];
-                    }
-                }
-                printf("Matriz transposta 10x10:\n");
-                print_matriz(m_aux);
-                break;
-            }
-            case 11:
+
+            case 7:
                 mostrar_ajuda();
                 break;
+
+            case 8:
+                printf("=== Leitura do 2o vetor ===\n");
+                ler_vetor(vetor2);
+                somar_com_dobro(vetor, vetor2, resultado);
+                printf("Resultado (v1 + 2 * v2): ");
+                imprimir_vetor(resultado, TAM);
+                break;
+
+            case 9:
+                mostrar_primos(vetor);
+                break;
+
+            case 10:
+                gerar_produto_vetores(vetor, matriz_prod);
+                produto_gerado = 1;
+                break;
+
+            case 11:
+                if (!produto_gerado) {
+                    printf("Matriz produto ainda nao gerada. A gerar primeiro...\n");
+                    gerar_produto_vetores(vetor, matriz_prod);
+                    produto_gerado = 1;
+                }
+                calcular_transposta(matriz_prod, transposta);
+                break;
+
             case 0:
-                printf("A sair...\n");
+                printf("A sair do programa...\n");
+                break;
+
+            default:
+                printf("Opcao invalida! Escolha entre 0 e 11.\n");
                 break;
         }
-    } while (op != 0);
+    } while (opcao != 0);
 
     return 0;
 }
