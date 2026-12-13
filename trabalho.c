@@ -136,7 +136,7 @@ int main(int argc, char *argv[]) {
     ler_vetor(v);
 
     do {
-        printf("\n1.Max 2.Permut 3.Metades 4.Tan 5.>2&%%5 6.OrdMeio 7.v1+2v2 8.Primos 9.Prod 10.Transp 11.Ajuda 0.Sair\n");
+        printf("\n1.Máximo 2.Permutação 3.Metades 4.Tangente 5.Valores > 2 e divisiveis por 5 6.OrdMeio 7.Ler 2o vetor e calcular 8.Primos 9.Vetor 1x10 e matriz produto 10.Transposta 11.Ajuda 0.Sair\n");
         op = ler_inteiro("Opcao: ", 0, 11);
 
         switch (op) {
